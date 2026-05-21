@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO item_history (item_id, field, old_value, new_value) VALUES (?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "8e2013288c004c317667698dbf49f4432d63575b1d6ce6611256ee1b22d1f8be"
+}

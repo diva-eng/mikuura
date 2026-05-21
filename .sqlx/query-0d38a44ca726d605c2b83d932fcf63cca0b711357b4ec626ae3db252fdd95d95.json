@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR REPLACE INTO item_field_values (id, item_id, field_id, value) VALUES (?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "0d38a44ca726d605c2b83d932fcf63cca0b711357b4ec626ae3db252fdd95d95"
+}

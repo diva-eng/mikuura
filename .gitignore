@@ -1,0 +1,46 @@
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+*.pem
+*.key
+
+# ── Rust build output ─────────────────────────────────────────────────────────
+/target/
+
+# ── Runtime data (DB + user uploads) ─────────────────────────────────────────
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# ── Frontend ──────────────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.svelte-kit/
+frontend/data/
+
+# ── Root-level node_modules (tooling) ────────────────────────────────────────
+/node_modules/
+
+# ── Logs & temp ───────────────────────────────────────────────────────────────
+*.log
+nohup.out
+/tmp/
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/settings.json
+
+# ── Claude Code local files ───────────────────────────────────────────────────
+# Keep: .claude/launch.json (dev server config shared with team)
+# Keep: .claude/CLAUDE.md  (project instructions)
+.claude/plans/
+.claude/settings.local.json
+.claude/flycheck*
+.claude/*.tmp
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.orig

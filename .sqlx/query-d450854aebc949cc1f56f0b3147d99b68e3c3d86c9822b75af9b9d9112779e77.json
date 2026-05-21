@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id as \"id!\", label as \"label!\", key_hash as \"key_hash!\", key_prefix as \"key_prefix!\", last_used_at, created_at as \"created_at!\", expires_at, scope as \"scope!\" FROM api_keys ORDER BY created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "label!",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "key_hash!",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "key_prefix!",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "last_used_at",
+        "ordinal": 4,
+        "type_info": "Text"
+      },
+      {
+        "name": "created_at!",
+        "ordinal": 5,
+        "type_info": "Text"
+      },
+      {
+        "name": "expires_at",
+        "ordinal": 6,
+        "type_info": "Text"
+      },
+      {
+        "name": "scope!",
+        "ordinal": 7,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "d450854aebc949cc1f56f0b3147d99b68e3c3d86c9822b75af9b9d9112779e77"
+}

@@ -1,0 +1,56 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id as \"id!\", item_id as \"item_id!\", filename as \"filename!\", thumb_filename, is_primary as \"is_primary!\", sort_order as \"sort_order!\", uploaded_at as \"uploaded_at!\" FROM item_images WHERE id = ? AND item_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "item_id!",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "filename!",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "thumb_filename",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "is_primary!",
+        "ordinal": 4,
+        "type_info": "Integer"
+      },
+      {
+        "name": "sort_order!",
+        "ordinal": 5,
+        "type_info": "Integer"
+      },
+      {
+        "name": "uploaded_at!",
+        "ordinal": 6,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "059e143a7a4719422d218a921aacbae1e4b17d2576adeeebaea0f6f0c102a7a1"
+}

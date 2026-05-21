@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO backup_log (id, operation, item_count, notes) VALUES (?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "4ffaa64f18a6d5461c5f0d8e35334cf8f375f30ac27f94240d1566d08aeefbf6"
+}

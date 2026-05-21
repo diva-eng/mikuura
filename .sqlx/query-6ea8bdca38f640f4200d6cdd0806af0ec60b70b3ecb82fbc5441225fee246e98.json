@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id as \"id!\", type_id as \"type_id!\", key as \"key!\", label as \"label!\", field_type as \"field_type!\", options, required as \"required!\", sort_order as \"sort_order!\" FROM item_type_fields WHERE type_id = ? ORDER BY sort_order",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "type_id!",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "key!",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "label!",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "field_type!",
+        "ordinal": 4,
+        "type_info": "Text"
+      },
+      {
+        "name": "options",
+        "ordinal": 5,
+        "type_info": "Text"
+      },
+      {
+        "name": "required!",
+        "ordinal": 6,
+        "type_info": "Integer"
+      },
+      {
+        "name": "sort_order!",
+        "ordinal": 7,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "6ea8bdca38f640f4200d6cdd0806af0ec60b70b3ecb82fbc5441225fee246e98"
+}

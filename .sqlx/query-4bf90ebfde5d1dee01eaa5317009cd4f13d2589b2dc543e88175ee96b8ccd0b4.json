@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT f.key, v.value FROM item_field_values v JOIN item_type_fields f ON f.id = v.field_id WHERE v.item_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "key",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "value",
+        "ordinal": 1,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "4bf90ebfde5d1dee01eaa5317009cd4f13d2589b2dc543e88175ee96b8ccd0b4"
+}

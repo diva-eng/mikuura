@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM item_type_fields",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "5fa646bd7cb3b3e25e0e3c0f66bfb7ed6248acb1d226518e2b1da3aa8fae9d32"
+}

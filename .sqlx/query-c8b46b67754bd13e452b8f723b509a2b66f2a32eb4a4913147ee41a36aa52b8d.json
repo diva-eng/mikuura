@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM item_type_fields WHERE id = ? AND type_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "c8b46b67754bd13e452b8f723b509a2b66f2a32eb4a4913147ee41a36aa52b8d"
+}

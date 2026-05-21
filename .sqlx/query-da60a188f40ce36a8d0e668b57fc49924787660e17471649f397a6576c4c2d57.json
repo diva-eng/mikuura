@@ -1,0 +1,20 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT created_at as \"created_at!\" FROM api_keys WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "created_at!",
+        "ordinal": 0,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "da60a188f40ce36a8d0e668b57fc49924787660e17471649f397a6576c4c2d57"
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT condition as \"condition!\", COUNT(*) as \"count!\" FROM items GROUP BY condition ORDER BY condition",
+  "describe": {
+    "columns": [
+      {
+        "name": "condition!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "count!",
+        "ordinal": 1,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "ecaa5bf180e6f44f781695518e87bea4ca65f99485a7314f6e721b1613a7c825"
+}

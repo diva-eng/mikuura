@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO api_keys (id, label, key_hash, key_prefix, expires_at, scope) VALUES (?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "a6f6b19f55eefa904cf5299491633bade6565e5fe4a5c41361560a33bde30ec6"
+}

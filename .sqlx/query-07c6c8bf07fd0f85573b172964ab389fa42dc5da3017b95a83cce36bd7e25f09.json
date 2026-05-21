@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO item_types (id, name, slug, icon, color, sort_order) VALUES (?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "07c6c8bf07fd0f85573b172964ab389fa42dc5da3017b95a83cce36bd7e25f09"
+}

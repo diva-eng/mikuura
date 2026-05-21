@@ -1,0 +1,32 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT COALESCE(l.name, 'UNASSIGNED') as \"location_name!\",\n                  COUNT(i.id) as \"count!\",\n                  COALESCE(SUM(i.price_jpy), 0) as \"value_jpy!\"\n           FROM items i\n           LEFT JOIN locations l ON l.id = i.location_id\n           GROUP BY i.location_id ORDER BY 3 DESC",
+  "describe": {
+    "columns": [
+      {
+        "name": "location_name!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "count!",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "value_jpy!",
+        "ordinal": 2,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5e5276dfdfd3f297bc1335f6997b97a5535d8e2fb61298c00b4d0ff93c61a75f"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE item_images SET is_primary = (id = ?) WHERE item_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "2246c9253ce0253ea339b4ec270f01ec0c151c9a40b881cdcf067ff6a20bf35a"
+}

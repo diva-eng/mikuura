@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE item_type_fields SET label=?, options=?, required=?, sort_order=? WHERE id=?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "a6332e229377911c140f535f3280ae69b55e778e80bc082b596faa756c78c65a"
+}

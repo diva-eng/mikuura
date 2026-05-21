@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO login_attempts (id, ip) VALUES (?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "ce2bf8f54d4e19956565562e6d13f467fff2f191f216b8ff88fb52501822d5c7"
+}

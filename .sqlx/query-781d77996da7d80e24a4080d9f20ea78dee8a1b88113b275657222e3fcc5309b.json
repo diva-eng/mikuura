@@ -1,0 +1,44 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT f.id as \"field_id!\", f.key as \"key!\", f.label as \"label!\", f.field_type as \"field_type!\", v.value\n        FROM item_type_fields f\n        LEFT JOIN item_field_values v ON v.field_id = f.id AND v.item_id = ?\n        WHERE f.type_id = ?\n        ORDER BY f.sort_order\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "field_id!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "key!",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "label!",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "field_type!",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "value",
+        "ordinal": 4,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "781d77996da7d80e24a4080d9f20ea78dee8a1b88113b275657222e3fcc5309b"
+}

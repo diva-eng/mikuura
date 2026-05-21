@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO item_type_fields (id, type_id, key, label, field_type, options, required, sort_order) VALUES (?,?,?,?,?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 8
+    },
+    "nullable": []
+  },
+  "hash": "218ad2986da1c0194a47c03a601499fadb610a4a710490f34f6b160c2bcabb06"
+}

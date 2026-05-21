@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO items (id, type_id, name, series, condition, box_status, source, price_jpy, location_id, notes, asset_tag, barcode, acquired_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 13
+    },
+    "nullable": []
+  },
+  "hash": "da78391b2df95f6de207b7f7b4c1305eba77b269e644dc0cbfa21ea8846c925d"
+}

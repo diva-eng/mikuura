@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE locations SET name=?, parent_id=?, code=?, notes=?, sort_order=? WHERE id=?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "ec764f33dd02da62ca4d1aa54de2e2e5168ec20b14060ec17ea942b52fa51f14"
+}

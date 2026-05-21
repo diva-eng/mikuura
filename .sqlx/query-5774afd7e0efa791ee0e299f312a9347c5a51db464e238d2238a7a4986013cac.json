@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO locations (id, parent_id, name, code, notes, sort_order) VALUES (?,?,?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "5774afd7e0efa791ee0e299f312a9347c5a51db464e238d2238a7a4986013cac"
+}

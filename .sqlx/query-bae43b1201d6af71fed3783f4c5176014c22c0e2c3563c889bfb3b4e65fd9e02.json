@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE item_images SET sort_order = ? WHERE id = ? AND item_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "bae43b1201d6af71fed3783f4c5176014c22c0e2c3563c889bfb3b4e65fd9e02"
+}

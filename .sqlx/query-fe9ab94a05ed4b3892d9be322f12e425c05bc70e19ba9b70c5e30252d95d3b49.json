@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO item_images (id, item_id, filename, thumb_filename, is_primary, sort_order) VALUES (?,?,?,?,?,?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "fe9ab94a05ed4b3892d9be322f12e425c05bc70e19ba9b70c5e30252d95d3b49"
+}

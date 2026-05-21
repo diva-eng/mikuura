@@ -1,0 +1,20 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM item_images WHERE item_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "COALESCE(MAX(sort_order), 0) + 1",
+        "ordinal": 0,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "68ef14337d0ffbc4b80f4591c9fb74748c69ae71d5579e0f40303e6122f5d003"
+}

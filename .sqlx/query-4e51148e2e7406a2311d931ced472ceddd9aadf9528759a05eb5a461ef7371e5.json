@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT strftime('%Y-%m', acquired_at) as \"month!\", COUNT(*) as \"count!\"\n           FROM items WHERE acquired_at IS NOT NULL\n           GROUP BY 1 ORDER BY 1 DESC LIMIT 24",
+  "describe": {
+    "columns": [
+      {
+        "name": "month!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "count!",
+        "ordinal": 1,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "4e51148e2e7406a2311d931ced472ceddd9aadf9528759a05eb5a461ef7371e5"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE items SET type_id=?, name=?, series=?, condition=?, box_status=?, source=?, price_jpy=?, location_id=?, notes=?, barcode=?, acquired_at=?, updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id=?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 12
+    },
+    "nullable": []
+  },
+  "hash": "0f111a8a9cd36bc3365f721352eb6e727bbc7f6f92e45dcdb74280c2569db785"
+}

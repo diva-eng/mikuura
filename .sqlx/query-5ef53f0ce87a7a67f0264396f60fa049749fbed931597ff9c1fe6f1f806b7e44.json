@@ -1,0 +1,104 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id as \"id!\", type_id as \"type_id!\", name as \"name!\", series, condition as \"condition!\", box_status as \"box_status!\", source, price_jpy, location_id, notes, asset_tag, barcode, acquired_at, created_at as \"created_at!\", updated_at as \"updated_at!\" FROM items WHERE location_id = ? ORDER BY name LIMIT ? OFFSET ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "type_id!",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "name!",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "series",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "condition!",
+        "ordinal": 4,
+        "type_info": "Text"
+      },
+      {
+        "name": "box_status!",
+        "ordinal": 5,
+        "type_info": "Text"
+      },
+      {
+        "name": "source",
+        "ordinal": 6,
+        "type_info": "Text"
+      },
+      {
+        "name": "price_jpy",
+        "ordinal": 7,
+        "type_info": "Integer"
+      },
+      {
+        "name": "location_id",
+        "ordinal": 8,
+        "type_info": "Text"
+      },
+      {
+        "name": "notes",
+        "ordinal": 9,
+        "type_info": "Text"
+      },
+      {
+        "name": "asset_tag",
+        "ordinal": 10,
+        "type_info": "Text"
+      },
+      {
+        "name": "barcode",
+        "ordinal": 11,
+        "type_info": "Text"
+      },
+      {
+        "name": "acquired_at",
+        "ordinal": 12,
+        "type_info": "Text"
+      },
+      {
+        "name": "created_at!",
+        "ordinal": 13,
+        "type_info": "Text"
+      },
+      {
+        "name": "updated_at!",
+        "ordinal": 14,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "5ef53f0ce87a7a67f0264396f60fa049749fbed931597ff9c1fe6f1f806b7e44"
+}
