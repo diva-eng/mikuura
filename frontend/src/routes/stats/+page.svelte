@@ -5,6 +5,7 @@
 	import { stats as statsApi, type Stats } from '$lib/api';
 	import { setStatus } from '$lib/stores.svelte';
 	import { typeColor, condCss } from '$lib/utils';
+	import { t } from '$lib/i18n';
 
 	let data = $state<Stats | null>(null);
 
@@ -20,47 +21,47 @@
 	});
 
 	// F5 is the STATS nav tab — use F4 for page action
-	const fkeys = [
+	const fkeys = $derived([
 		{
 			n: 4,
-			label: 'REFRESH',
+			label: t('stats.fkey_refresh'),
 			action: async () => {
 				data = await statsApi.get();
 			},
 		},
-	];
+	]);
 </script>
 
 <Shell {fkeys}>
 	<div style="overflow-y:auto; padding:0.5em 1ch; height:100%">
 		{#if !data}
-			<div class="dim">LOADING...</div>
+			<div class="dim">{t('items.loading')}</div>
 		{:else}
 			<div style="display:grid; grid-template-columns:1fr 1fr; gap:1ch">
 				<!-- Summary -->
-				<Panel title="SUMMARY">
+				<Panel title={t('stats.summary')}>
 					<div style="padding:0.5em 1ch">
 						<table style="border-collapse:collapse; width:100%">
 							<tbody>
 								<tr
 									><td class="accent" style="padding:2px 1ch; width:22ch"
-										>TOTAL ITEMS</td
+										>{t('stats.meta_total_items')}</td
 									>
 									<td class="bright">{data.total_items}</td></tr
 								>
 								<tr
-									><td class="accent" style="padding:2px 1ch">TOTAL VALUE</td>
+									><td class="accent" style="padding:2px 1ch">{t('stats.meta_total_value')}</td>
 									<td class="bright">¥{data.total_value_jpy.toLocaleString()}</td
 									></tr
 								>
 								<tr
-									><td class="accent" style="padding:2px 1ch">NO LOCATION</td>
+									><td class="accent" style="padding:2px 1ch">{t('stats.meta_no_loc')}</td>
 									<td class={data.items_no_location > 0 ? 'warn' : 'dim'}
 										>{data.items_no_location}</td
 									></tr
 								>
 								<tr
-									><td class="accent" style="padding:2px 1ch">NO PHOTO</td>
+									><td class="accent" style="padding:2px 1ch">{t('stats.meta_no_photo')}</td>
 									<td class={data.items_no_photo > 0 ? 'warn' : 'dim'}
 										>{data.items_no_photo}</td
 									></tr
@@ -71,7 +72,7 @@
 				</Panel>
 
 				<!-- By condition -->
-				<Panel title="BY CONDITION">
+				<Panel title={t('stats.by_cond')}>
 					<div style="padding:0.5em 1ch">
 						{#each data.items_by_condition as c}
 							{@const pct = maxC === 0 ? 0 : Math.round((c.count / maxC) * 100)}
@@ -105,7 +106,7 @@
 				</Panel>
 
 				<!-- By type -->
-				<Panel title="BY TYPE" meta="all types">
+				<Panel title={t('stats.by_type')} meta={t('stats.col_all_types')}>
 					<div style="padding:0.5em 1ch">
 						<table class="dtable">
 							<colgroup>
@@ -115,31 +116,31 @@
 							</colgroup>
 							<thead>
 								<tr>
-									<th>TYPE</th>
-									<th style="text-align:right">COUNT</th>
-									<th style="text-align:right">VALUE (JPY)</th>
+									<th>{t('stats.col_type')}</th>
+									<th style="text-align:right">{t('stats.col_count')}</th>
+									<th style="text-align:right">{t('stats.col_value')}</th>
 								</tr>
 							</thead>
 							<tbody>
-								{#each data.items_by_type.filter((t) => t.count > 0) as t}
+								{#each data.items_by_type.filter((row) => row.count > 0) as row}
 									<tr>
-										<td style="color:{typeColor(t.type_name)}"
-											>{t.type_name.toUpperCase()}</td
+										<td style="color:{typeColor(row.type_name)}"
+											>{row.type_name.toUpperCase()}</td
 										>
-										<td class="bright" style="text-align:right">{t.count}</td>
+										<td class="bright" style="text-align:right">{row.count}</td>
 										<td class="accent" style="text-align:right"
-											>{t.value_jpy > 0
-												? '¥' + t.value_jpy.toLocaleString()
+											>{row.value_jpy > 0
+												? '¥' + row.value_jpy.toLocaleString()
 												: '—'}</td
 										>
 									</tr>
 								{/each}
-								{#if data.items_by_type.filter((t) => t.count > 0).length === 0}
+								{#if data.items_by_type.filter((row) => row.count > 0).length === 0}
 									<tr
 										><td
 											colspan="3"
 											class="dim"
-											style="text-align:center; padding:1em">NO ITEMS YET</td
+											style="text-align:center; padding:1em">{t('stats.empty')}</td
 										></tr
 									>
 								{/if}
@@ -149,17 +150,17 @@
 				</Panel>
 
 				<!-- Bar chart by type -->
-				<Panel title="DISTRIBUTION">
+				<Panel title={t('stats.distribution')}>
 					<div style="padding:0.5em 1ch">
-						{#each data.items_by_type.filter((t) => t.count > 0) as t}
-							{@const pct = maxT === 0 ? 0 : Math.round((t.count / maxT) * 100)}
+						{#each data.items_by_type.filter((row) => row.count > 0) as row}
+							{@const pct = maxT === 0 ? 0 : Math.round((row.count / maxT) * 100)}
 							<div style="margin-bottom:7px">
 								<div
 									style="color:{typeColor(
-										t.type_name
+										row.type_name
 									)}; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis"
 								>
-									{t.type_name.toUpperCase()}
+									{row.type_name.toUpperCase()}
 								</div>
 								<div
 									style="display:flex; align-items:center; gap:4px; font-size:15px"
@@ -169,7 +170,7 @@
 									>
 										<span
 											style="width:{pct}%; overflow:hidden; white-space:nowrap; color:{typeColor(
-												t.type_name
+												row.type_name
 											)}; line-height:1; letter-spacing:0"
 											>{'█'.repeat(60)}</span
 										>
@@ -181,7 +182,7 @@
 									<span
 										class="bright"
 										style="width:3ch; text-align:right; flex-shrink:0"
-										>{t.count}</span
+										>{row.count}</span
 									>
 								</div>
 							</div>
@@ -190,14 +191,14 @@
 				</Panel>
 
 				<!-- L7: By location -->
-				<Panel title="BY LOCATION" meta="top locations by value">
+				<Panel title={t('stats.by_loc')} meta={t('stats.col_top_locs')}>
 					<div style="padding:0.5em 1ch">
 						<table class="dtable">
 							<thead>
 								<tr>
-									<th>LOCATION</th>
-									<th style="text-align:right; width:60px">ITEMS</th>
-									<th style="text-align:right; width:110px">VALUE (JPY)</th>
+									<th>{t('stats.col_location')}</th>
+									<th style="text-align:right; width:60px">{t('stats.col_count')}</th>
+									<th style="text-align:right; width:110px">{t('stats.col_value')}</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -217,7 +218,7 @@
 										><td
 											colspan="3"
 											class="dim"
-											style="text-align:center; padding:1em">NO DATA</td
+											style="text-align:center; padding:1em">{t('stats.no_data')}</td
 										></tr
 									>
 								{/if}
@@ -232,7 +233,7 @@
 						...data.acquisitions_by_month.map((m) => m.count),
 						1
 					)}
-					<Panel title="ACQUISITIONS BY MONTH" meta="last 24 months">
+					<Panel title={t('stats.by_month')} meta={t('stats.col_last_24')}>
 						<div style="padding:0.5em 1ch">
 							{#each data.acquisitions_by_month as m}
 								{@const pct = Math.round((m.count / maxMonth) * 100)}

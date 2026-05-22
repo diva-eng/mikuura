@@ -14,7 +14,7 @@ use crate::{
     errors::{require_write, AppError},
     models::{
         CreateItemRequest, FieldValueResponse, ImageResponse, Item, ItemListQuery, ItemResponse,
-        ItemType, PaginatedResponse, UpdateItemRequest, VALID_CONDITIONS,
+        ItemType, PaginatedResponse, UpdateItemRequest, VALID_BOX_STATUSES, VALID_CONDITIONS,
     },
     state::AppState,
 };
@@ -498,6 +498,15 @@ pub async fn create(
         )));
     }
 
+    if let Some(ref bs) = body.box_status {
+        if !VALID_BOX_STATUSES.contains(&bs.as_str()) {
+            return Err(AppError::Conflict(format!(
+                "Invalid box_status '{}'. Must be one of: {:?}",
+                bs, VALID_BOX_STATUSES
+            )));
+        }
+    }
+
     // H7: validate type_id and location_id exist before insert
     let type_exists: i64 =
         sqlx::query_scalar!("SELECT COUNT(*) FROM item_types WHERE id = ?", body.type_id)
@@ -526,8 +535,26 @@ pub async fn create(
 
     let id = uuid::Uuid::new_v4().to_string();
     let box_status = body.box_status.unwrap_or_else(|| "UNKNOWN".to_string());
-    // H6: use nanoid with base-36 alphabet for collision-resistant, compact asset tags
-    let asset_tag = format!("MIKU-{}", nanoid::nanoid!(8, &ASSET_ALPHABET));
+    // Use caller-supplied asset tag (scanner override) or auto-generate one
+    let asset_tag = match body.asset_tag.filter(|t| !t.trim().is_empty()) {
+        Some(tag) => {
+            let exists: i64 = sqlx::query_scalar!(
+                "SELECT COUNT(*) FROM items WHERE asset_tag = ?",
+                tag
+            )
+            .fetch_one(&pool)
+            .await
+            .map_err(AppError::DatabaseError)?;
+            if exists > 0 {
+                return Err(AppError::Conflict(format!(
+                    "Asset tag '{}' is already in use",
+                    tag
+                )));
+            }
+            tag
+        }
+        None => format!("MIKU-{}", nanoid::nanoid!(8, &ASSET_ALPHABET)),
+    };
     let location_id = body.location_id.as_deref();
 
     let mut tx = pool.begin().await.map_err(AppError::DatabaseError)?;
@@ -561,6 +588,23 @@ pub async fn update(
 ) -> Result<impl IntoResponse, AppError> {
     require_write(&user)?;
     body.validate().map_err(AppError::ValidationError)?;
+
+    if let Some(ref c) = body.condition {
+        if !VALID_CONDITIONS.contains(&c.as_str()) {
+            return Err(AppError::Conflict(format!(
+                "Invalid condition '{}'. Must be one of: {:?}",
+                c, VALID_CONDITIONS
+            )));
+        }
+    }
+    if let Some(ref bs) = body.box_status {
+        if !VALID_BOX_STATUSES.contains(&bs.as_str()) {
+            return Err(AppError::Conflict(format!(
+                "Invalid box_status '{}'. Must be one of: {:?}",
+                bs, VALID_BOX_STATUSES
+            )));
+        }
+    }
 
     let existing = fetch_item(&pool, &id).await?;
 

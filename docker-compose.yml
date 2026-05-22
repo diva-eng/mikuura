@@ -1,13 +1,24 @@
 services:
   api:
     build: .
+    image: mikuura:latest
     restart: unless-stopped
     volumes:
-      - ./data:/data
-      - ./frontend/dist:/app/frontend/dist
+      - data:/data
     env_file: .env
+    environment:
+      DATABASE_URL: sqlite:///data/collection.db
+      DATA_DIR: /data
+      CORS_ORIGINS: https://${DOMAIN:-yourdomain.local}
+      SECURE_COOKIE: "true"
     expose:
       - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
 
   caddy:
     image: caddy:2-alpine
@@ -15,13 +26,18 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"   # HTTP/3
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    environment:
+      DOMAIN: ${DOMAIN:-yourdomain.local}
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
-  caddy_data:
-  caddy_config:
+  data:          # persistent DB + images
+  caddy_data:    # Caddy TLS certificates
+  caddy_config:  # Caddy config cache

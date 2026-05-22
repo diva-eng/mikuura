@@ -178,6 +178,7 @@ export interface ItemWriteBody {
 	notes?: string;
 	barcode?: string;
 	acquired_at?: string;
+	asset_tag?: string;
 	field_values?: Record<string, unknown>;
 }
 

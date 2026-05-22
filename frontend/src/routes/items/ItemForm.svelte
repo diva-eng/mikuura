@@ -5,6 +5,8 @@
 	import DosDatePicker from '$lib/components/DosDatePicker.svelte';
 	import { items as itemsApi, fields as fieldsApi, type Item, type Field } from '$lib/api';
 	import { appState, setStatus } from '$lib/stores.svelte';
+	import { t } from '$lib/i18n';
+	import ScannerDialog from '$lib/components/ScannerDialog.svelte';
 
 	let {
 		mode,
@@ -30,6 +32,9 @@
 	let notes = $state(untrack(() => existingItem?.notes ?? ''));
 	let barcode = $state(untrack(() => existingItem?.barcode ?? ''));
 	let acquired_at = $state(untrack(() => existingItem?.acquired_at?.slice(0, 10) ?? ''));
+	let assetTag = $state('');
+	let showAssetScanner = $state(false);
+	let showBarcodeScanner = $state(false);
 
 	let typeFields = $state<Field[]>([]);
 	let extValues = $state<Record<string, string>>({});
@@ -38,6 +43,13 @@
 
 	const conditions = ['MINT', 'GOOD', 'FAIR', 'JUNK'];
 	const boxStatuses = ['UNKNOWN', 'WITH BOX', 'NO BOX', 'DAMAGED BOX'];
+	const condLabels = $derived(['MINT', 'GOOD', 'FAIR', 'JUNK'].map((c) => ({ value: c, label: t(`cond.${c.toLowerCase()}`) })));
+	const boxLabels = $derived([
+		{ value: 'UNKNOWN', label: t('box.unknown') },
+		{ value: 'WITH BOX', label: t('box.with') },
+		{ value: 'NO BOX', label: t('box.without') },
+		{ value: 'DAMAGED BOX', label: t('box.damaged') },
+	]);
 
 	// Load extended fields when type changes
 	$effect(() => {
@@ -85,15 +97,16 @@
 				notes: notes || undefined,
 				barcode: barcode || undefined,
 				acquired_at: acquired_at || undefined,
+				asset_tag: mode === 'create' ? (assetTag.trim() || undefined) : undefined,
 				field_values: fv,
 			};
 
 			if (mode === 'create') {
 				await itemsApi.create(payload);
-				setStatus(`Created: ${name}`, 'ok');
+				setStatus(t('status.item_created', { name }), 'ok');
 			} else {
 				await itemsApi.update(existingItem!.id, payload);
-				setStatus(`Saved: ${name}`, 'ok');
+				setStatus(t('status.item_saved', { name }), 'ok');
 			}
 			onsave();
 		} catch (e: unknown) {
@@ -120,7 +133,7 @@
 	}
 </script>
 
-<Dialog title={mode === 'create' ? 'NEW ITEM' : 'EDIT ITEM'} onclose={oncancel}>
+<Dialog title={mode === 'create' ? t('form.title_new') : t('form.title_edit')} onclose={oncancel}>
 	<form onsubmit={submit} style="min-width:52ch">
 		{#if error}
 			<div class="err" style="margin-bottom:0.5em">{error}</div>
@@ -128,41 +141,41 @@
 
 		<div class="field-row">
 			<!-- svelte-ignore a11y_label_has_associated_control -->
-			<label>NAME <span class="req">*</span></label>
+			<label>{t('form.field_name')} <span class="req">*</span></label>
 			<!-- svelte-ignore a11y_autofocus -->
 			<input type="text" bind:value={name} required autofocus />
 		</div>
 		<div class="field-row">
 			<!-- svelte-ignore a11y_label_has_associated_control -->
-			<label>TYPE <span class="req">*</span></label>
+			<label>{t('form.field_type')} <span class="req">*</span></label>
 			<DosSelect
 				bind:value={type_id}
-				options={appState.itemTypes.map((t) => ({ value: t.id, label: t.name }))}
+				options={appState.itemTypes.map((itype) => ({ value: itype.id, label: itype.name }))}
 			/>
 		</div>
 		<div class="field-row">
-			<label for="if-series">SERIES</label>
+			<label for="if-series">{t('form.field_series')}</label>
 			<input id="if-series" type="text" bind:value={series} />
 		</div>
 		<div class="field-row">
 			<!-- svelte-ignore a11y_label_has_associated_control -->
-			<label>CONDITION <span class="req">*</span></label>
+			<label>{t('form.field_condition')} <span class="req">*</span></label>
 			<DosSelect
 				bind:value={condition}
-				options={conditions.map((c) => ({ value: c, label: c }))}
+				options={condLabels}
 			/>
 		</div>
 		<div class="field-row">
 			<!-- svelte-ignore a11y_label_has_associated_control -->
-			<label>BOX STATUS</label>
+			<label>{t('form.field_box')}</label>
 			<DosSelect
 				bind:value={box_status}
-				options={boxStatuses.map((b) => ({ value: b, label: b }))}
+				options={boxLabels}
 			/>
 		</div>
 		<div class="field-row">
 			<!-- svelte-ignore a11y_label_has_associated_control -->
-			<label>LOCATION</label>
+			<label>{t('form.field_location')}</label>
 			<DosSelect
 				bind:value={location_id}
 				options={(() => {
@@ -178,7 +191,7 @@
 						return d;
 					}
 					return [
-						{ value: '', label: '— unset —' },
+						{ value: '', label: t('form.loc_unset') },
 						...appState.locations.map((l) => ({
 							value: l.id,
 							label:
@@ -190,23 +203,55 @@
 			/>
 		</div>
 		<div class="field-row">
-			<label for="if-price">PRICE (JPY)</label>
+			<label for="if-price">{t('form.field_price')}</label>
 			<input id="if-price" type="number" bind:value={price_jpy} min="0" />
 		</div>
 		<div class="field-row">
-			<label for="if-source">SOURCE</label>
+			<label for="if-source">{t('form.field_source')}</label>
 			<input id="if-source" type="text" bind:value={source} />
 		</div>
+		{#if mode === 'create'}
+			<div class="field-row">
+				<label for="if-asset-tag">{t('form.field_asset_tag')}</label>
+				<div style="display:flex; gap:4px">
+					<input
+						id="if-asset-tag"
+						type="text"
+						bind:value={assetTag}
+						placeholder={t('form.asset_tag_ph')}
+						style="flex:1; min-width:0"
+					/>
+					<button
+						type="button"
+						class="btn"
+						style="flex-shrink:0"
+						onclick={() => (showAssetScanner = true)}
+					>
+						{t('form.scan')}
+					</button>
+				</div>
+			</div>
+		{/if}
 		<div class="field-row">
-			<label for="if-barcode">BARCODE</label>
-			<input id="if-barcode" type="text" bind:value={barcode} />
+			<label for="if-barcode">{t('form.field_barcode')}</label>
+			<div style="display:flex; gap:4px">
+				<input id="if-barcode" type="text" bind:value={barcode} style="flex:1; min-width:0" />
+				<button
+					type="button"
+					class="btn"
+					style="flex-shrink:0"
+					onclick={() => (showBarcodeScanner = true)}
+				>
+					{t('form.scan')}
+				</button>
+			</div>
 		</div>
 		<div class="field-row">
-			<label for="if-acquired">ACQUIRED</label>
-			<DosDatePicker bind:value={acquired_at} placeholder="── NONE ──" />
+			<label for="if-acquired">{t('form.field_acquired')}</label>
+			<DosDatePicker bind:value={acquired_at} />
 		</div>
 		<div class="field-row" style="align-items:flex-start">
-			<label for="if-notes" style="padding-top:2px">NOTES</label>
+			<label for="if-notes" style="padding-top:2px">{t('form.field_notes')}</label>
 			<textarea id="if-notes" bind:value={notes} rows="3"></textarea>
 		</div>
 
@@ -217,7 +262,7 @@
 					class="accent"
 					style="font-size:0.8em; margin-bottom:4px; text-align:right; padding-right:1ch"
 				>
-					{appState.itemTypes.find((t) => t.id === type_id)?.name.toUpperCase()} FIELDS
+					{t('form.ext_header', { type: appState.itemTypes.find((itype) => itype.id === type_id)?.name.toUpperCase() ?? '' })}
 				</div>
 				{#each typeFields as f}
 					<div class="field-row">
@@ -294,9 +339,28 @@
 	{#snippet footer()}
 		<div class="btn-row">
 			<button class="btn btn--primary" onclick={submit} disabled={saving}>
-				{saving ? 'SAVING...' : mode === 'create' ? 'CREATE [ENTER]' : 'SAVE [ENTER]'}
+				{saving ? t('action.saving') : mode === 'create' ? t('form.submit_create') : t('form.submit_save')}
 			</button>
-			<button class="btn" onclick={oncancel}>CANCEL [ESC]</button>
+			<button class="btn" onclick={oncancel}>{t('form.cancel')}</button>
 		</div>
 	{/snippet}
 </Dialog>
+
+{#if showAssetScanner}
+	<ScannerDialog
+		onscanned={(code) => {
+			assetTag = code;
+			showAssetScanner = false;
+		}}
+		onclose={() => (showAssetScanner = false)}
+	/>
+{/if}
+{#if showBarcodeScanner}
+	<ScannerDialog
+		onscanned={(code) => {
+			barcode = code;
+			showBarcodeScanner = false;
+		}}
+		onclose={() => (showBarcodeScanner = false)}
+	/>
+{/if}

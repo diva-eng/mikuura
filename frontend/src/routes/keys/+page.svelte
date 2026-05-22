@@ -6,6 +6,7 @@
 	import { keys as keysApi, type ApiKey } from '$lib/api';
 	import { setStatus } from '$lib/stores.svelte';
 	import DosDatePicker from '$lib/components/DosDatePicker.svelte';
+	import { t } from '$lib/i18n';
 
 	let all = $state<ApiKey[]>([]);
 	let newLabel = $state('');
@@ -56,7 +57,7 @@
 	async function copyToClipboard(text: string) {
 		try {
 			await navigator.clipboard.writeText(text);
-			setStatus('Copied to clipboard', 'ok');
+			setStatus(t('status.copied'), 'ok');
 		} catch {
 			// Fallback for non-secure contexts or browsers that block the Clipboard API
 			const ta = document.createElement('textarea');
@@ -67,8 +68,8 @@
 			ta.select();
 			const ok = document.execCommand('copy');
 			document.body.removeChild(ta);
-			if (ok) setStatus('Copied to clipboard', 'ok');
-			else setStatus('Copy failed — select the key text and copy manually', 'error');
+			if (ok) setStatus(t('status.copied'), 'ok');
+			else setStatus(t('status.copy_failed'), 'error');
 		}
 	}
 
@@ -79,12 +80,10 @@
 
 <Shell {fkeys}>
 	<div style="padding:0.5em 1ch; overflow-y:auto; height:100%">
-		<Panel title="API KEYS" meta={String(all.length)}>
+		<Panel title={t('keys.panel')} meta={String(all.length)}>
 			<div style="padding:0.5em 1ch">
 				<p class="dim" style="font-size:0.85em; margin-bottom:0.5em">
-					API keys allow external clients (mobile apps, scripts) to access the API without
-					a browser session. Format: <span class="accent">miku_&lt;32 hex chars&gt;</span> —
-					shown only once on creation.
+					{t('keys.desc')}
 				</p>
 
 				{#if createdKey}
@@ -92,7 +91,7 @@
 						style="border:1px solid var(--ok); padding:0.5em 1ch; margin-bottom:1em; background:#001800"
 					>
 						<div class="ok" style="margin-bottom:4px">
-							KEY CREATED — COPY NOW. IT WILL NOT BE SHOWN AGAIN.
+							{t('keys.created_banner')}
 						</div>
 						<div class="bright" style="word-break:break-all">{createdKey}</div>
 						<button
@@ -100,12 +99,12 @@
 							style="margin-top:4px; font-size:0.8em"
 							onclick={() => copyToClipboard(createdKey)}
 						>
-							COPY TO CLIPBOARD
+							{t('action.copy')}
 						</button>
 						<button
 							class="btn"
 							style="margin-top:4px; font-size:0.8em; margin-left:1ch"
-							onclick={() => (createdKey = '')}>DISMISS</button
+							onclick={() => (createdKey = '')}>{t('action.dismiss')}</button
 						>
 					</div>
 				{/if}
@@ -117,28 +116,30 @@
 						id="key-label"
 						type="text"
 						bind:value={newLabel}
-						placeholder="Label, e.g. Mobile App"
+						placeholder={t('keys.label_ph')}
 						onkeydown={(e) => e.key === 'Enter' && create()}
 					/>
-					<DosDatePicker bind:value={newExpiry} placeholder="── EXPIRY ──" />
+					<DosDatePicker bind:value={newExpiry} placeholder={t('keys.expiry_ph')} />
 					<select
 						id="key-scope"
 						bind:value={newScope}
 						class="dos-select"
 						style="font-family:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--border); padding:2px 4px"
 					>
-						{#each scopeOptions as s}<option value={s}>{s.toUpperCase()}</option>{/each}
+						{#each scopeOptions as s}
+							<option value={s}>{s === 'full' ? t('keys.scope_full') : t('keys.scope_read')}</option>
+						{/each}
 					</select>
-					<button class="btn btn--primary" onclick={create}>CREATE</button>
+					<button class="btn btn--primary" onclick={create}>{t('action.create')}</button>
 				</div>
 
 				<table class="dtable">
 					<thead
 						><tr
-							><th>LABEL</th><th style="width:130px">PREFIX</th><th style="width:55px"
-								>SCOPE</th
-							><th style="width:90px">EXPIRES</th><th style="width:90px">LAST USED</th
-							><th style="width:90px">CREATED</th><th style="width:50px"></th></tr
+							><th>{t('keys.col_label')}</th><th style="width:130px">{t('keys.col_prefix')}</th><th style="width:55px"
+								>{t('keys.col_scope')}</th
+							><th style="width:90px">{t('keys.col_expires')}</th><th style="width:90px">{t('keys.col_last_used')}</th
+							><th style="width:90px">{t('keys.col_created')}</th><th style="width:50px"></th></tr
 						></thead
 					>
 					<tbody>
@@ -148,7 +149,7 @@
 							<tr class={expired ? 'dim' : ''}>
 								<td class="bright"
 									>{k.label}{#if expired}
-										<span class="err" style="font-size:0.75em">[EXPIRED]</span
+										<span class="err" style="font-size:0.75em">{t('keys.expired_badge')}</span
 										>{/if}</td
 								>
 								<td class="accent" style="font-size:0.85em">{k.key_prefix}...</td>
@@ -166,7 +167,7 @@
 									><button
 										class="btn btn--danger"
 										style="font-size:0.75em;padding:0 1ch"
-										onclick={() => (delTarget = k)}>DEL</button
+										onclick={() => (delTarget = k)}>{t('action.del')}</button
 									></td
 								>
 							</tr>
@@ -174,7 +175,7 @@
 						{#if all.length === 0}
 							<tr
 								><td colspan="7" class="dim" style="text-align:center;padding:1em"
-									>NO API KEYS</td
+									>{t('keys.empty')}</td
 								></tr
 							>
 						{/if}
@@ -187,7 +188,7 @@
 
 {#if delTarget}
 	<Confirm
-		message="Revoke key '{delTarget.label}'?"
+		message={t('keys.confirm_revoke', { label: delTarget.label })}
 		onconfirm={doDelete}
 		oncancel={() => (delTarget = null)}
 	/>

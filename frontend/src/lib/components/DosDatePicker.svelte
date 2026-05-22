@@ -1,11 +1,16 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
+
 	let {
 		value = $bindable(''),
-		placeholder = '── NONE ──',
+		placeholder = '',
 	}: {
 		value?: string;
 		placeholder?: string;
 	} = $props();
+
+	// Reactive so they update when locale changes
+	const effectivePlaceholder = $derived(placeholder || t('picker.none'));
 
 	let open = $state(false);
 	let viewYear = $state(0);
@@ -14,21 +19,15 @@
 	let triggerEl: HTMLButtonElement;
 	let menuPos = $state({ top: 0, left: 0, width: 0, above: false });
 
-	const MONTHS = [
-		'JAN',
-		'FEB',
-		'MAR',
-		'APR',
-		'MAY',
-		'JUN',
-		'JUL',
-		'AUG',
-		'SEP',
-		'OCT',
-		'NOV',
-		'DEC',
-	];
-	const DOW = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+	const MONTHS = $derived([
+		t('month.jan'), t('month.feb'), t('month.mar'), t('month.apr'),
+		t('month.may'), t('month.jun'), t('month.jul'), t('month.aug'),
+		t('month.sep'), t('month.oct'), t('month.nov'), t('month.dec'),
+	]);
+	const DOW = $derived([
+		t('day.su'), t('day.mo'), t('day.tu'), t('day.we'),
+		t('day.th'), t('day.fr'), t('day.sa'),
+	]);
 
 	// ── helpers ──────────────────────────────────────────────────────────────
 	function parseVal(v: string): { y: number; m: number; d: number } | null {
@@ -43,7 +42,7 @@
 		const p = parseVal(value);
 		return p
 			? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`
-			: placeholder;
+			: effectivePlaceholder;
 	});
 
 	// ── calendar grid ─────────────────────────────────────────────────────────
@@ -120,8 +119,8 @@
 		closePicker();
 	}
 	function setToday() {
-		const t = new Date();
-		value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+		const now = new Date();
+		value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 		closePicker();
 	}
 
@@ -209,13 +208,13 @@
 				type="button"
 				class="btn"
 				style="font-size:0.78em;padding:0 1ch"
-				onclick={clearDate}>CLEAR</button
+				onclick={clearDate}>{t('action.clear')}</button
 			>
 			<button
 				type="button"
 				class="btn"
 				style="font-size:0.78em;padding:0 1ch"
-				onclick={setToday}>TODAY</button
+				onclick={setToday}>{t('action.today')}</button
 			>
 		</div>
 	</div>

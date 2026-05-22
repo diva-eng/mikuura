@@ -10,7 +10,7 @@ use utoipa::ToSchema;
 use crate::{
     auth::models::AuthUser,
     db::DbPool,
-    errors::{require_write, AppError},
+    errors::{require_admin, AppError},
     state::AppState,
 };
 
@@ -107,7 +107,7 @@ pub async fn import(
     Extension(user): Extension<AuthUser>,
     Json(payload): Json<BackupPayload>,
 ) -> Result<impl IntoResponse, AppError> {
-    require_write(&user)?;
+    require_admin(&user)?;
     if payload.version != 1 {
         return Err(AppError::Conflict(format!(
             "Unsupported backup version {}. Only version 1 is supported.",

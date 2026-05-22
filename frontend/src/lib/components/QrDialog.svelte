@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import qrcode from 'qrcode-generator';
 	import { registerKeys, PRI_DIALOG } from '$lib/keyboard';
+	import { t } from '$lib/i18n';
 
 	let { assetTag, onclose }: { assetTag: string; onclose: () => void } = $props();
 
@@ -68,7 +69,7 @@
 		<div class="dialog__footer">
 			<div class="btn-row">
 				<!-- svelte-ignore a11y_autofocus -->
-				<button class="btn" autofocus onclick={onclose}>[ESC] CLOSE</button>
+				<button class="btn" autofocus onclick={onclose}>{t('qr.close')}</button>
 			</div>
 		</div>
 	</div>

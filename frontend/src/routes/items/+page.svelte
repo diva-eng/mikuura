@@ -17,6 +17,7 @@
 	import { typeColor, condColor, condCss, fmtPrice, fmtDate } from '$lib/utils';
 	import { page } from '$app/stores';
 	import ItemForm from './ItemForm.svelte';
+	import { t } from '$lib/i18n';
 
 	// ── State ────────────────────────────────────────────────────
 	let data = $state<Item[]>([]);
@@ -112,7 +113,7 @@
 		if (!deleteTarget) return;
 		try {
 			await itemsApi.delete(deleteTarget.id);
-			setStatus(`DELETED: ${deleteTarget.name}`, 'ok');
+			setStatus(t('status.deleted', { name: deleteTarget.name }), 'ok');
 			deleteTarget = null;
 			load();
 			loadStats();
@@ -229,38 +230,38 @@
 	});
 
 	// F4, F6, F7 are free — not used by any nav tab (F1 F2 F3 _ F5 _ _ F8 F9)
-	const fkeys = [
-		{ n: 4, label: 'NEW', action: () => showNewForm = true },
-		{ n: 6, label: 'VIEW', action: () => selItem && goto(`/items/${selItem.id}`) },
+	const fkeys = $derived([
+		{ n: 4, label: t('items.fkey_new'), action: () => (showNewForm = true) },
+		{ n: 6, label: t('items.fkey_view'), action: () => selItem && goto(`/items/${selItem.id}`) },
 		{
 			n: 7,
-			label: 'DELETE',
+			label: t('items.fkey_del'),
 			action: () => {
 				if (selItem) deleteTarget = selItem;
 			},
 		},
-	];
+	]);
 
-	const hints = [
-		{ key: '↑↓', label: 'NAV' },
-		{ key: 'ENTER', label: 'OPEN' },
-		{ key: 'N', label: 'NEW' },
-		{ key: '/', label: 'SEARCH' },
-		{ key: 'PgUpDn', label: 'PAGE' },
-		{ key: 'DEL', label: 'DELETE' },
-	];
+	const hints = $derived([
+		{ key: '↑↓', label: t('items.hint_nav').replace('↑↓ ', '') },
+		{ key: 'ENTER', label: t('items.hint_open').replace('ENTER ', '') },
+		{ key: 'N', label: t('items.hint_new').replace('N ', '') },
+		{ key: '/', label: t('items.hint_search').replace('/ ', '') },
+		{ key: 'PgUpDn', label: t('items.hint_page').replace('PgUpDn ', '') },
+		{ key: 'DEL', label: t('items.hint_del').replace('DEL ', '') },
+	]);
 
-	const conditions = ['MINT', 'GOOD', 'FAIR', 'JUNK'];
+	const CONDITIONS = ['MINT', 'GOOD', 'FAIR', 'JUNK'] as const;
 </script>
 
 <Shell {fkeys} {hints}>
 	<!-- ── Search bar ── -->
 	<div class="searchbar">
-		<span class="searchbar__prompt">SEARCH&gt;</span>
+		<span class="searchbar__prompt">{t('items.search_prompt')}</span>
 		<input
 			bind:this={searchEl}
 			bind:value={searchInput}
-			placeholder="NAME, SERIES, NOTES..."
+			placeholder={t('items.search_ph')}
 			onkeydown={(e) => {
 				if (e.key === 'Enter') {
 					e.preventDefault();
@@ -272,8 +273,8 @@
 		<DosSelect
 			bind:value={filterType}
 			options={[
-				{ value: '', label: 'ALL TYPES' },
-				...appState.itemTypes.map((t) => ({ value: t.id, label: t.name })),
+				{ value: '', label: t('items.all_types') },
+				...appState.itemTypes.map((itype) => ({ value: itype.id, label: itype.name })),
 			]}
 			onchange={applySearch}
 			style="width:16ch"
@@ -281,13 +282,13 @@
 		<DosSelect
 			bind:value={filterCond}
 			options={[
-				{ value: '', label: 'ALL COND' },
-				...conditions.map((c) => ({ value: c, label: c })),
+				{ value: '', label: t('items.all_cond') },
+				...CONDITIONS.map((c) => ({ value: c, label: t(`cond.${c.toLowerCase()}`) })),
 			]}
 			onchange={applySearch}
 			style="width:12ch"
 		/>
-		<span class="dim" style="font-size:12px; white-space:nowrap">[ESC]=CLEAR</span>
+		<span class="dim" style="font-size:12px; white-space:nowrap">{t('items.esc_clear')}</span>
 	</div>
 
 	<!-- ── Body: table + sidebar ── -->
@@ -295,8 +296,10 @@
 		<!-- Table column -->
 		<div style="flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0">
 			<Panel
-				title="COLLECTION"
-				meta={loading ? 'LOADING...' : `${total} ITEMS  PG ${query.page}/${totalPages}`}
+				title={t('items.panel')}
+				meta={loading
+					? t('items.loading')
+					: t('items.pagination', { total, page: query.page!, pages: totalPages })}
 			>
 				<table class="dtable">
 					<colgroup>
@@ -321,15 +324,15 @@
 					</colgroup>
 					<thead>
 						<tr>
-							<th>#</th>
-							<th>NAME</th>
-							<th>TYPE</th>
-							<th>CO.</th>
-							<th>LOCATION</th>
-							<th>PRICE</th>
-							<th>ACQUIRED</th>
-							<th>ASSET TAG</th>
-							<th>SERIES</th>
+							<th>{t('items.col_num')}</th>
+							<th>{t('items.col_name')}</th>
+							<th>{t('items.col_type')}</th>
+							<th>{t('items.col_cond')}</th>
+							<th>{t('items.col_loc')}</th>
+							<th>{t('items.col_price')}</th>
+							<th>{t('items.col_acquired')}</th>
+							<th>{t('items.col_tag')}</th>
+							<th>{t('items.col_series')}</th>
 						</tr>
 					</thead>
 					<tbody bind:this={tbodyEl}>
@@ -358,7 +361,7 @@
 									colspan="9"
 									style="text-align:center; padding:2em; color:var(--fg-dim)"
 								>
-									── NO ITEMS FOUND. PRESS [N] OR [F2] TO ADD ONE. ──
+									{t('items.empty')}
 								</td>
 							</tr>
 						{/if}
@@ -370,48 +373,48 @@
 		<!-- ── Right sidebar ── -->
 		<div class="sidebar">
 			<!-- Quick filter by type -->
-			<div class="sidebar-title">QUICK FILTER</div>
+			<div class="sidebar-title">{t('items.filter')}</div>
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				class="sidebar-item {!filterType ? 'active' : ''}"
 				onclick={() => setTypeFilter('')}
 			>
-				<span>{!filterType ? '▶' : '  '} ALL ITEMS</span>
+				<span>{!filterType ? '▶' : '  '} {t('items.all_types')}</span>
 				<span class="sidebar-count">{statsData?.total_items ?? total}</span>
 			</div>
-			{#each appState.itemTypes as t}
-				{@const stat = statsData?.items_by_type.find((s) => s.slug === t.slug)}
+			{#each appState.itemTypes as itype}
+				{@const stat = statsData?.items_by_type.find((s) => s.slug === itype.slug)}
 				{@const count = stat?.count ?? 0}
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
-					class="sidebar-item {filterType === t.id ? 'active' : ''}"
-					onclick={() => setTypeFilter(t.id)}
+					class="sidebar-item {filterType === itype.id ? 'active' : ''}"
+					onclick={() => setTypeFilter(itype.id)}
 				>
 					<span
-						style="padding-left:6px; color:{filterType === t.id
+						style="padding-left:6px; color:{filterType === itype.id
 							? 'inherit'
-							: typeColor(t.name)}"
+							: typeColor(itype.name)}"
 						class={count === 0 ? 'dim' : ''}
-						>{filterType === t.id ? '▶' : ' '} {t.name.toUpperCase()}</span
+						>{filterType === itype.id ? '▶' : ' '} {itype.name.toUpperCase()}</span
 					>
 					<span class="sidebar-count {count === 0 ? 'dim' : ''}">{count}</span>
 				</div>
 			{/each}
 
 			<!-- Condition filter -->
-			<div class="sidebar-title">CONDITION</div>
+			<div class="sidebar-title">{t('items.filter_cond')}</div>
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				class="sidebar-item {!filterCond ? 'active' : ''}"
 				onclick={() => setCondFilter('')}
 			>
-				<span>{!filterCond ? '▶' : '  '} ALL</span>
+				<span>{!filterCond ? '▶' : '  '} {t('items.all_cond')}</span>
 				<span class="sidebar-count">{statsData?.total_items ?? total}</span>
 			</div>
-			{#each conditions as c}
+			{#each CONDITIONS as c}
 				{@const count =
 					statsData?.items_by_condition.find((x) => x.condition === c)?.count ?? 0}
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -421,14 +424,14 @@
 					onclick={() => setCondFilter(c)}
 				>
 					<span style="padding-left:6px; color:{condCss(c)}"
-						>{filterCond === c ? '▶' : ' '} {c}</span
+						>{filterCond === c ? '▶' : ' '} {t(`cond.${c.toLowerCase()}`)}</span
 					>
 					<span class="sidebar-count">{count}</span>
 				</div>
 			{/each}
 
 			<!-- Selected item preview -->
-			<div class="sidebar-title">SELECTED</div>
+			<div class="sidebar-title">{t('items.selected')}</div>
 			{#if selItem}
 				<div style="font-size:13px; color:var(--fg-bright)">
 					{selItem.asset_tag ?? selItem.id.slice(0, 8).toUpperCase()}
@@ -470,7 +473,7 @@
 					>
 				</div>
 			{:else}
-				<div style="font-size:12px; color:var(--fg-dim)">── NONE ──</div>
+				<div style="font-size:12px; color:var(--fg-dim)">{t('items.none')}</div>
 			{/if}
 
 			<div style="flex:1"></div>
@@ -478,7 +481,7 @@
 			<!-- Clock + sys info -->
 			<div style="border-top:1px solid var(--border2); padding-top:4px; text-align:center">
 				<div style="font-size:11px; color:var(--accent2); letter-spacing:1px">
-					MIKUURA CMS v0.1
+					{t('shell.version').replace(' ■', '')}
 				</div>
 				<div
 					style="font-size:18px; color:var(--accent); margin-top:2px; letter-spacing:2px"
@@ -486,7 +489,7 @@
 					{clockStr}
 				</div>
 				<div style="font-size:11px; color:var(--fg-dim)">
-					{blinkOn ? '█' : '░'} SYS ONLINE
+					{blinkOn ? '█' : '░'} {t('shell.online')}
 				</div>
 			</div>
 		</div>
@@ -503,7 +506,7 @@
 
 {#if deleteTarget}
 	<Confirm
-		message="DELETE '{deleteTarget.name.toUpperCase()}'? THIS CANNOT BE UNDONE."
+		message={t('item.confirm_del', { name: deleteTarget.name.toUpperCase() })}
 		onconfirm={confirmDelete}
 		oncancel={() => (deleteTarget = null)}
 	/>

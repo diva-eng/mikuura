@@ -6,6 +6,8 @@
 	import { page } from '$app/state';
 	import { auth } from '../api';
 	import { dispatch, registerKeys, PRI_NAV, PRI_GLOBAL, PRI_PAGE } from '$lib/keyboard';
+	import { t, initLocale } from '$lib/i18n';
+	import LangSelect from './LangSelect.svelte';
 
 	interface FKey {
 		n: number;
@@ -28,25 +30,26 @@
 	type Theme = (typeof THEMES)[number];
 	let theme = $state<Theme>('blue');
 
-	// ── Nav tabs (main sections) ──────────────────────────────
-	const NAV_BASE = [
-		{ fn: 1, label: 'ITEMS', href: '/items' },
-		{ fn: 2, label: 'TYPES', href: '/types' },
-		{ fn: 3, label: 'LOCATIONS', href: '/locations' },
-		{ fn: 5, label: 'STATS', href: '/stats' },
-		{ fn: 8, label: 'BACKUP', href: '/backup' },
-		{ fn: 9, label: 'KEYS', href: '/keys' },
-	];
-	const ADMIN_TAB = { fn: 7, label: 'ADMIN', href: '/admin' };
-	// Only admins see the ADMIN tab; insert it before BACKUP (between STATS and BACKUP)
+	// ── Nav tabs — re-derived when locale changes so labels update instantly ──
 	const NAV = $derived(
 		appState.user?.role === 'admin'
 			? [
-					...NAV_BASE.slice(0, 4),
-					ADMIN_TAB,
-					...NAV_BASE.slice(4),
+					{ fn: 1, label: t('nav.items'), href: '/items' },
+					{ fn: 2, label: t('nav.types'), href: '/types' },
+					{ fn: 3, label: t('nav.locations'), href: '/locations' },
+					{ fn: 5, label: t('nav.stats'), href: '/stats' },
+					{ fn: 7, label: t('nav.admin'), href: '/admin' },
+					{ fn: 8, label: t('nav.backup'), href: '/backup' },
+					{ fn: 9, label: t('nav.keys'), href: '/keys' },
 				]
-			: NAV_BASE
+			: [
+					{ fn: 1, label: t('nav.items'), href: '/items' },
+					{ fn: 2, label: t('nav.types'), href: '/types' },
+					{ fn: 3, label: t('nav.locations'), href: '/locations' },
+					{ fn: 5, label: t('nav.stats'), href: '/stats' },
+					{ fn: 8, label: t('nav.backup'), href: '/backup' },
+					{ fn: 9, label: t('nav.keys'), href: '/keys' },
+				]
 	);
 
 	const currentPath = $derived(page.url.pathname);
@@ -103,6 +106,7 @@
 			theme = THEMES.includes(saved) ? saved : 'blue';
 			document.documentElement.setAttribute('data-theme', theme);
 		} catch (_) {}
+		initLocale();
 
 		function tick() {
 			const d = new Date();
@@ -157,13 +161,14 @@
 		<span class="titlebar__left">
 			{#if appState.user}■ {appState.user.username.toUpperCase()}{/if}
 		</span>
-		<span class="titlebar__title">MIKUURA // COLLECTION MANAGEMENT SYSTEM</span>
+		<span class="titlebar__title">{t('shell.title')}</span>
 		<span class="titlebar__right">
 			<span
 				style="font-size:13px; opacity:0.7; margin-right:4px; font-family:var(--font); display:inline-block; min-width:8ch; white-space:nowrap; text-align:right; letter-spacing:1px"
 				>{clockStr}</span
 			>
 			<button class="theme-btn" onclick={cycleTheme}>{themeLabel[theme]}</button>
+			<LangSelect />
 			<button class="winbtn" tabindex="-1">_</button>
 			<button class="winbtn" tabindex="-1">□</button>
 			<button class="winbtn" tabindex="-1">✕</button>
@@ -188,13 +193,13 @@
 		<div
 			style="display:flex; align-items:center; padding:0 8px; font-size:12px; opacity:0.5; gap:6px"
 		>
-			<span class="blink">■</span> SYS ONLINE
+			<span class="blink">■</span> {t('shell.online')}
 		</div>
 	</div>
 
 	<!-- ── Info bar — date/version only (status is in statusbar below) ── -->
 	<div class="infobar">
-		<span style="opacity:0.6">SYS READY <span class="blink">█</span></span>
+		<span style="opacity:0.6">{t('shell.ready')} <span class="blink">█</span></span>
 		<span style="opacity:0.4; font-size:12px; letter-spacing:1px"
 			>{new Date().toLocaleDateString('sv')}</span
 		>
@@ -236,7 +241,7 @@
 			tabindex="-1"
 		>
 			<span class="fkey__num">F10</span>
-			<span class="fkey__label">LOGOUT</span>
+			<span class="fkey__label">{t('nav.logout')}</span>
 		</button>
 	</div>
 
@@ -248,12 +253,12 @@
 				{:else if appState.statusKind === 'error'}✗
 				{/if}{appState.statusMsg.toUpperCase()}
 			{:else}
-				SYS READY
+				{t('shell.ready')}
 			{/if}
 		</span>
 		<div class="statusbar__track">
 			<span class="statusbar__leek">{leekBanner}</span>
 		</div>
-		<span class="statusbar__right">MIKUURA CMS v0.1 ■</span>
+		<span class="statusbar__right">{t('shell.version')}</span>
 	</div>
 </div>

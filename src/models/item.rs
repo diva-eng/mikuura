@@ -8,6 +8,9 @@ use super::{FieldValueResponse, ImageResponse, ItemType};
 /// Exhaustive list of valid item conditions. Used in handlers and validation.
 pub const VALID_CONDITIONS: &[&str] = &["MINT", "GOOD", "FAIR", "JUNK"];
 
+/// Exhaustive list of valid box statuses. Used in handlers and validation.
+pub const VALID_BOX_STATUSES: &[&str] = &["UNKNOWN", "WITH_BOX", "NO_BOX", "DAMAGED_BOX"];
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::FromRow)]
 pub struct Item {
     pub id: String,
@@ -64,6 +67,8 @@ pub struct CreateItemRequest {
     pub notes: Option<String>,
     pub barcode: Option<String>,
     pub acquired_at: Option<String>,
+    /// Optional custom asset tag. If omitted the server auto-generates a MIKU-XXXXXXXX tag.
+    pub asset_tag: Option<String>,
     #[serde(default)]
     pub field_values: HashMap<String, serde_json::Value>,
 }

@@ -9,6 +9,7 @@
 	import { items as itemsApi, type Item, type HistoryEntry } from '$lib/api';
 	import { setStatus } from '$lib/stores.svelte';
 	import { condColor } from '$lib/utils';
+	import { t } from '$lib/i18n';
 
 	let item = $state<Item | null>(null);
 	let loading = $state(true);
@@ -68,7 +69,7 @@
 	async function doDelete() {
 		try {
 			await itemsApi.delete(id);
-			setStatus(`Deleted: ${item!.name}`, 'ok');
+			setStatus(t('status.deleted', { name: item!.name }), 'ok');
 			goto('/items');
 		} catch (e: unknown) {
 			setStatus((e as Error).message, 'error');
@@ -82,7 +83,7 @@
 		uploading = true;
 		try {
 			await itemsApi.uploadImage(item.id, file);
-			setStatus('Photo uploaded', 'ok');
+			setStatus(t('status.photo_uploaded'), 'ok');
 			item = await itemsApi.get(id);
 		} catch (err: unknown) {
 			setStatus((err as Error).message, 'error');
@@ -113,42 +114,42 @@
 
 	onMount(load);
 
-	const fkeys = [
-		{ n: 1, label: 'Back', action: () => goto('/items') },
-		{ n: 2, label: 'Edit', action: () => (editing = true) },
-		{ n: 3, label: 'Photo', action: () => fileInput?.click() },
+	const fkeys = $derived([
+		{ n: 1, label: t('item.fkey_back'), action: () => goto('/items') },
+		{ n: 2, label: t('item.fkey_edit'), action: () => (editing = true) },
+		{ n: 3, label: t('item.fkey_photo'), action: () => fileInput?.click() },
 		{
 			n: 4,
-			label: 'QR',
+			label: t('item.fkey_qr'),
 			action: () => {
 				if (item) showQr = true;
 			},
 		},
-		{ n: 7, label: 'Delete', action: () => (deleting = true) },
-	];
+		{ n: 7, label: t('item.fkey_del'), action: () => (deleting = true) },
+	]);
 </script>
 
 <Shell {fkeys}>
 	{#if loading}
-		<div style="padding:2em; color:var(--fg-dim)">LOADING...</div>
+		<div style="padding:2em; color:var(--fg-dim)">{t('items.loading')}</div>
 	{:else if item}
 		<div
 			style="display:grid; grid-template-columns:1fr 28ch; gap:0; height:100%; overflow:hidden"
 		>
 			<!-- Main details -->
 			<div style="overflow-y:auto; padding:0.5em 1ch">
-				<Panel title="ITEM DETAIL — {item.name}">
+				<Panel title={t('item.panel', { name: item.name })}>
 					<div style="padding:0.5em 1ch">
 						<table style="width:100%; border-collapse:collapse">
 							<tbody>
-								{#each [['NAME', item.name], ['TYPE', item.item_type.name], ['SERIES', item.series ?? '—'], ['CONDITION', item.condition], ['BOX', item.box_status], ['SOURCE', item.source ?? '—'], ['PRICE', item.price_jpy != null ? `¥${item.price_jpy.toLocaleString()}` : '—'], ['LOCATION', item.location ?? '—'], ['ACQUIRED', item.acquired_at?.slice(0, 10) ?? '—'], ['ASSET TAG', item.asset_tag ?? '—'], ['BARCODE', item.barcode ?? '—'], ['CREATED', item.created_at.slice(0, 10)], ['UPDATED', item.updated_at.slice(0, 10)]] as row}
+								{#each [[t('item.field_name'), item.name], [t('item.field_type'), item.item_type.name], [t('item.field_series'), item.series ?? '—'], [t('item.field_condition'), item.condition], [t('item.field_box'), item.box_status], [t('item.field_source'), item.source ?? '—'], [t('item.field_price'), item.price_jpy != null ? `¥${item.price_jpy.toLocaleString()}` : '—'], [t('item.field_location'), item.location ?? '—'], [t('item.field_acquired'), item.acquired_at?.slice(0, 10) ?? '—'], [t('item.field_asset_tag'), item.asset_tag ?? '—'], [t('item.field_barcode'), item.barcode ?? '—'], [t('item.field_created'), item.created_at.slice(0, 10)], [t('item.field_updated'), item.updated_at.slice(0, 10)]] as row}
 									<tr style="border-bottom:1px solid var(--border2)">
 										<td
 											style="color:var(--accent); width:14ch; padding:2px 1ch; font-size:0.85em"
 											>{row[0]}</td
 										>
 										<td
-											class={row[0] === 'CONDITION'
+											class={row[0] === t('item.field_condition')
 												? condColor(item.condition)
 												: 'bright'}
 											style="padding:2px 1ch">{row[1]}</td
@@ -162,7 +163,7 @@
 							<div
 								style="margin-top:0.5em; border-top:1px solid var(--border2); padding-top:0.5em"
 							>
-								<div class="accent" style="font-size:0.85em">NOTES</div>
+								<div class="accent" style="font-size:0.85em">{t('item.notes')}</div>
 								<div class="white" style="white-space:pre-wrap; margin-top:2px">
 									{item.notes}
 								</div>
@@ -174,7 +175,7 @@
 								style="margin-top:0.5em; border-top:1px solid var(--border2); padding-top:0.5em"
 							>
 								<div class="accent" style="font-size:0.85em; margin-bottom:4px">
-									EXTENDED FIELDS
+									{t('item.ext_fields')}
 								</div>
 								<table style="width:100%; border-collapse:collapse">
 									<tbody>
@@ -198,33 +199,33 @@
 
 				<!-- M4: History panel -->
 				<Panel
-					title="CHANGE HISTORY"
+					title={t('item.history')}
 					meta={historyLoading ? '...' : String(history.length)}
 				>
 					<div style="padding:0.5em 1ch">
 						{#if historyLoading}
-							<div class="dim" style="font-size:0.85em">LOADING...</div>
+							<div class="dim" style="font-size:0.85em">{t('item.history_loading')}</div>
 						{:else if history.length === 0}
-							<div class="dim" style="font-size:0.85em">NO CHANGES RECORDED</div>
+							<div class="dim" style="font-size:0.85em">{t('item.history_none')}</div>
 						{:else}
 							<table style="width:100%; border-collapse:collapse; font-size:0.8em">
 								<thead>
 									<tr style="border-bottom:1px solid var(--border)">
 										<th
 											style="text-align:left; color:var(--accent); padding:2px 1ch; width:12ch"
-											>DATE</th
+											>{t('item.history_col_date')}</th
 										>
 										<th
 											style="text-align:left; color:var(--accent); padding:2px 1ch; width:14ch"
-											>FIELD</th
+											>{t('item.history_col_field')}</th
 										>
 										<th
 											style="text-align:left; color:var(--fg-dim); padding:2px 1ch"
-											>OLD</th
+											>{t('item.history_col_old')}</th
 										>
 										<th
 											style="text-align:left; color:var(--fg-bright); padding:2px 1ch"
-											>NEW</th
+											>{t('item.history_col_new')}</th
 										>
 									</tr>
 								</thead>
@@ -258,14 +259,14 @@
 			<div
 				style="border-left:1px solid var(--border); overflow-y:auto; display:flex; flex-direction:column"
 			>
-				<Panel title="PHOTOS" meta={String(item.images.length)}>
+				<Panel title={t('item.photos')} meta={String(item.images.length)}>
 					<div style="padding:0.5em 1ch">
 						{#if item.images.length === 0}
 							<div
 								class="dim"
 								style="text-align:center; padding:1em; font-size:0.85em"
 							>
-								NO PHOTOS<br />[F3] TO UPLOAD
+								{t('item.no_photos')}
 							</div>
 						{/if}
 						{#each item.images as img}
@@ -281,12 +282,12 @@
 									style="display:flex; gap:1ch; margin-top:2px; font-size:0.8em; flex-wrap:wrap"
 								>
 									{#if img.is_primary}
-										<span class="ok">PRIMARY</span>
+										<span class="ok">{t('item.photo_primary')}</span>
 									{:else}
 										<button
 											class="btn"
 											style="font-size:0.75em; padding:0 1ch"
-											onclick={() => setPrimary(img.id)}>PRIMARY</button
+											onclick={() => setPrimary(img.id)}>{t('item.photo_primary')}</button
 										>
 									{/if}
 									<button
@@ -302,7 +303,7 @@
 									<button
 										class="btn btn--danger"
 										style="font-size:0.75em; padding:0 1ch; margin-left:auto"
-										onclick={() => deleteImage(img.id)}>DEL</button
+										onclick={() => deleteImage(img.id)}>{t('action.del')}</button
 									>
 								</div>
 							</div>
@@ -313,12 +314,12 @@
 							disabled={uploading}
 							style="margin-top:0.5em; font-size:0.8em"
 						>
-							{uploading ? 'UPLOADING...' : '[F3] UPLOAD PHOTO'}
+							{uploading ? t('action.uploading') : `[F3] ${t('action.upload')}`}
 						</button>
 					</div>
 				</Panel>
 
-				<Panel title="ASSET TAG">
+				<Panel title={t('item.asset_tag')}>
 					<div style="padding:0.5em 1ch; text-align:center">
 						<div class="accent" style="letter-spacing:0.2em; margin-bottom:0.5em">
 							{item.asset_tag}
@@ -327,7 +328,7 @@
 						<!-- svelte-ignore a11y_no_static_element_interactions -->
 						<span
 							style="color:var(--accent); font-size:0.8em; cursor:pointer"
-							onclick={() => (showQr = true)}>[F4] VIEW QR CODE</span
+							onclick={() => (showQr = true)}>[F4] {t('item.qr_link')}</span
 						>
 					</div>
 				</Panel>
@@ -366,7 +367,7 @@
 
 {#if deleting}
 	<Confirm
-		message="DELETE '{item?.name.toUpperCase()}'? THIS CANNOT BE UNDONE."
+		message={t('item.confirm_del', { name: item?.name.toUpperCase() ?? '' })}
 		onconfirm={doDelete}
 		oncancel={() => (deleting = false)}
 	/>

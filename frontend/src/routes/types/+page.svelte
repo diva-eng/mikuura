@@ -14,6 +14,7 @@
 	} from '$lib/api';
 	import DosSelect from '$lib/components/DosSelect.svelte';
 	import { appState, setStatus } from '$lib/stores.svelte';
+	import { t } from '$lib/i18n';
 
 	let allTypes = $state<ItemType[]>([]);
 	let activeType = $state<ItemType | null>(null);
@@ -81,7 +82,7 @@
 			else await typesApi.create({ name: fname, slug: fslug, sort_order: parseInt(forder) });
 			showTypeForm = false;
 			loadTypes();
-			setStatus('Type saved', 'ok');
+			setStatus(t('status.type_saved'), 'ok');
 		} catch (e: unknown) {
 			setStatus((e as Error).message, 'error');
 		}
@@ -137,7 +138,7 @@
 			}
 			showFieldForm = false;
 			typeFields = await fieldsApi.list(activeType.id);
-			setStatus('Field saved', 'ok');
+			setStatus(t('status.field_saved'), 'ok');
 		} catch (e: unknown) {
 			setStatus((e as Error).message, 'error');
 		}
@@ -147,7 +148,7 @@
 		if (!delType) return;
 		try {
 			await typesApi.delete(delType.id);
-			setStatus('Type deleted', 'ok');
+			setStatus(t('status.type_deleted'), 'ok');
 			delType = null;
 			loadTypes();
 		} catch (e: unknown) {
@@ -170,17 +171,17 @@
 	onMount(loadTypes);
 
 	// F1/F2/F3/F5/F8/F9 are nav tabs — use F4/F6/F7 for page actions
-	const fkeys = [
-		{ n: 4, label: 'NEW TYPE', action: openNewType },
-		{ n: 6, label: 'NEW FIELD', action: () => activeType && openNewField() },
-	];
+	const fkeys = $derived([
+		{ n: 4, label: t('types.fkey_new_type'), action: openNewType },
+		{ n: 6, label: t('types.fkey_new_field'), action: () => activeType && openNewField() },
+	]);
 </script>
 
 <Shell {fkeys}>
 	<div style="display:grid; grid-template-columns:250px 1fr; height:100%; overflow:hidden">
 		<!-- Type list -->
 		<div style="border-right:1px solid var(--border); overflow-y:auto">
-			<Panel title="ITEM TYPES" meta={String(allTypes.length)}>
+			<Panel title={t('types.panel')} meta={String(allTypes.length)}>
 				<table class="dtable">
 					<colgroup>
 						<col style="width:28px" />
@@ -190,30 +191,30 @@
 						<col />
 						<!-- SLUG fills rest -->
 					</colgroup>
-					<thead><tr><th>#</th><th>NAME</th><th>SLUG</th></tr></thead>
+					<thead><tr><th>{t('types.col_num')}</th><th>{t('types.col_name')}</th><th>{t('types.col_slug')}</th></tr></thead>
 					<tbody>
-						{#each allTypes as t, i}
+						{#each allTypes as itype, i}
 							<tr
-								class={activeType?.id === t.id ? 'selected' : ''}
+								class={activeType?.id === itype.id ? 'selected' : ''}
 								onclick={() => {
 									cursor = i;
-									selectType(t);
+									selectType(itype);
 								}}
 							>
-								<td class="dim" style="width:3ch">{t.sort_order}</td>
-								<td class="bright truncate">{t.name}</td>
-								<td class="dim truncate" style="font-size:0.8em">{t.slug}</td>
+								<td class="dim" style="width:3ch">{itype.sort_order}</td>
+								<td class="bright truncate">{itype.name}</td>
+								<td class="dim truncate" style="font-size:0.8em">{itype.slug}</td>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</Panel>
 			<div style="padding:0.5em 1ch; display:flex; gap:1ch">
-				<button class="btn" onclick={openNewType}>[F2] NEW TYPE</button>
+				<button class="btn" onclick={openNewType}>[F4] {t('types.fkey_new_type')}</button>
 				{#if activeType}
-					<button class="btn" onclick={() => openEditType(activeType!)}>EDIT</button>
+					<button class="btn" onclick={() => openEditType(activeType!)}>{t('action.edit')}</button>
 					<button class="btn btn--danger" onclick={() => (delType = activeType)}
-						>DEL</button
+						>{t('action.del')}</button
 					>
 				{/if}
 			</div>
@@ -222,12 +223,12 @@
 		<!-- Fields for selected type -->
 		<div style="overflow-y:auto; display:flex; flex-direction:column">
 			{#if activeType}
-				<Panel title="FIELDS — {activeType.name}" meta="{typeFields.length} FIELDS">
+				<Panel title={t('types.fields_panel', { name: activeType.name })} meta={t('types.fields_meta', { count: typeFields.length })}>
 					<table class="dtable">
 						<thead
 							><tr
-								><th>#</th><th>KEY</th><th>LABEL</th><th>TYPE</th><th>REQ</th><th
-									>OPTIONS</th
+								><th>{t('types.col_num')}</th><th>{t('types.col_key')}</th><th>{t('types.col_label')}</th><th>{t('types.col_type')}</th><th>{t('types.col_req')}</th><th
+									>{t('types.col_options')}</th
 								></tr
 							></thead
 						>
@@ -250,7 +251,7 @@
 										colspan="6"
 										class="dim"
 										style="text-align:center;padding:1em"
-										>NO CUSTOM FIELDS — [F3] TO ADD</td
+										>{t('types.no_fields')}</td
 									></tr
 								>
 							{/if}
@@ -258,11 +259,11 @@
 					</table>
 				</Panel>
 				<div style="padding:0.5em 1ch; display:flex; gap:1ch">
-					<button class="btn" onclick={openNewField}>[F3] NEW FIELD</button>
+					<button class="btn" onclick={openNewField}>[F6] {t('types.fkey_new_field')}</button>
 				</div>
 			{:else}
 				<div class="dim" style="padding:2em; text-align:center">
-					SELECT A TYPE TO MANAGE FIELDS
+					{t('types.no_fields_sel')}
 				</div>
 			{/if}
 		</div>
@@ -270,10 +271,10 @@
 </Shell>
 
 {#if showTypeForm}
-	<Dialog title={editType ? 'EDIT TYPE' : 'NEW TYPE'} onclose={() => (showTypeForm = false)}>
+	<Dialog title={editType ? t('types.dlg_edit_type') : t('types.dlg_new_type')} onclose={() => (showTypeForm = false)}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<div class="field-row">
-			<label for="tf-name">NAME <span class="req">*</span></label><input
+			<label for="tf-name">{t('types.field_name')} <span class="req">*</span></label><input
 				id="tf-name"
 				type="text"
 				bind:value={fname}
@@ -282,44 +283,44 @@
 		</div>
 		{#if !editType}
 			<div class="field-row">
-				<label for="tf-slug">SLUG <span class="req">*</span></label><input
+				<label for="tf-slug">{t('types.field_slug')} <span class="req">*</span></label><input
 					id="tf-slug"
 					type="text"
 					bind:value={fslug}
-					placeholder="e.g. gashapon"
+					placeholder={t('types.field_slug_ph')}
 				/>
 			</div>
 		{/if}
 		<div class="field-row">
-			<label for="tf-order">SORT ORDER</label><input
+			<label for="tf-order">{t('types.field_sort')}</label><input
 				id="tf-order"
 				type="number"
 				bind:value={forder}
 			/>
 		</div>
 		{#snippet footer()}<div class="btn-row">
-				<button class="btn btn--primary" onclick={saveType}>SAVE</button>
-				<button class="btn" onclick={() => (showTypeForm = false)}>CANCEL</button>
+				<button class="btn btn--primary" onclick={saveType}>{t('action.save')}</button>
+				<button class="btn" onclick={() => (showTypeForm = false)}>{t('action.cancel')}</button>
 			</div>{/snippet}
 	</Dialog>
 {/if}
 
 {#if showFieldForm}
-	<Dialog title={editField ? 'EDIT FIELD' : 'NEW FIELD'} onclose={() => (showFieldForm = false)}>
+	<Dialog title={editField ? t('types.dlg_edit_field') : t('types.dlg_new_field')} onclose={() => (showFieldForm = false)}>
 		{#if !editField}
 			<!-- svelte-ignore a11y_autofocus -->
 			<div class="field-row">
-				<label for="ff-key">KEY <span class="req">*</span></label><input
+				<label for="ff-key">{t('types.field_fu_key')} <span class="req">*</span></label><input
 					id="ff-key"
 					type="text"
 					bind:value={ffKey}
 					autofocus
-					placeholder="snake_case key"
+					placeholder={t('types.field_fu_key_ph')}
 				/>
 			</div>
 		{/if}
 		<div class="field-row">
-			<label for="ff-label">LABEL <span class="req">*</span></label><input
+			<label for="ff-label">{t('types.field_fu_label')} <span class="req">*</span></label><input
 				id="ff-label"
 				type="text"
 				bind:value={ffLabel}
@@ -328,7 +329,7 @@
 		{#if !editField}
 			<div class="field-row">
 				<!-- svelte-ignore a11y_label_has_associated_control -->
-				<label>FIELD TYPE</label>
+				<label>{t('types.field_fu_type')}</label>
 				<DosSelect
 					bind:value={ffType}
 					options={fieldTypes.map((ft) => ({ value: ft, label: ft }))}
@@ -338,7 +339,7 @@
 		{#if ffType === 'select' || ffType === 'multi-select'}
 			<div class="field-row" style="align-items:flex-start">
 				<label for="ff-options"
-					>OPTIONS<br /><span class="dim" style="font-size:0.75em">(one per line)</span
+					>{t('types.field_fu_options')}<br /><span class="dim" style="font-size:0.75em">{t('types.field_fu_options_hint')}</span
 					></label
 				>
 				<textarea
@@ -350,40 +351,40 @@
 			</div>
 		{/if}
 		<div class="field-row">
-			<label for="ff-req">REQUIRED</label><input
+			<label for="ff-req">{t('types.field_fu_req')}</label><input
 				id="ff-req"
 				type="checkbox"
 				bind:checked={ffRequired}
 			/>
 		</div>
 		<div class="field-row">
-			<label for="ff-order">SORT ORDER</label><input
+			<label for="ff-order">{t('types.field_fu_sort')}</label><input
 				id="ff-order"
 				type="number"
 				bind:value={ffOrder}
 			/>
 		</div>
 		{#snippet footer()}<div class="btn-row">
-				<button class="btn btn--primary" onclick={saveField}>SAVE</button>
-				<button class="btn" onclick={() => (showFieldForm = false)}>CANCEL</button>
+				<button class="btn btn--primary" onclick={saveField}>{t('action.save')}</button>
+				<button class="btn" onclick={() => (showFieldForm = false)}>{t('action.cancel')}</button>
 				{#if editField}<button
 						class="btn btn--danger"
 						onclick={() => {
 							showFieldForm = false;
 							delField = editField;
-						}}>DELETE</button
+						}}>{t('action.delete')}</button
 					>{/if}
 			</div>{/snippet}
 	</Dialog>
 {/if}
 
 {#if delType}<Confirm
-		message="Delete type '{delType.name}'?"
+		message={t('types.confirm_del_type', { name: delType.name })}
 		onconfirm={doDeleteType}
 		oncancel={() => (delType = null)}
 	/>{/if}
 {#if delField}<Confirm
-		message="Delete field '{delField.label}'?"
+		message={t('types.confirm_del_field', { label: delField.label })}
 		onconfirm={doDeleteField}
 		oncancel={() => (delField = null)}
 	/>{/if}

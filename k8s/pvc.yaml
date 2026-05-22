@@ -1,0 +1,15 @@
+# Persistent storage for the SQLite database and uploaded images.
+# SQLite requires a filesystem volume — do NOT use a block device.
+# Adjust storageClassName to match your cluster (e.g. "local-path", "longhorn", "standard").
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mikuura-data
+  namespace: mikuura
+spec:
+  accessModes:
+    - ReadWriteOnce   # SQLite is single-writer; keep replicas: 1 in the Deployment
+  storageClassName: local-path  # change to suit your cluster
+  resources:
+    requests:
+      storage: 10Gi

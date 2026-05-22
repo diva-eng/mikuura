@@ -9,6 +9,7 @@
 	import { appState, setStatus } from '$lib/stores.svelte';
 	import { registerKeys, inInput } from '$lib/keyboard';
 	import { fmtDate } from '$lib/utils';
+	import { t } from '$lib/i18n';
 
 	let all = $state<Location[]>([]);
 	let showForm = $state(false);
@@ -58,7 +59,7 @@
 			else await locsApi.create(body);
 			showForm = false;
 			load();
-			setStatus('Location saved', 'ok');
+			setStatus(t('status.loc_saved'), 'ok');
 		} catch (e: unknown) {
 			setStatus((e as Error).message, 'error');
 		}
@@ -67,7 +68,7 @@
 		if (!delLoc) return;
 		try {
 			await locsApi.delete(delLoc.id);
-			setStatus('Deleted', 'ok');
+			setStatus(t('status.loc_deleted'), 'ok');
 			delLoc = null;
 			load();
 		} catch (e: unknown) {
@@ -116,19 +117,19 @@
 	});
 
 	// F1/F2/F3/F5/F8/F9 are nav tabs — use F4/F6/F7 for page actions
-	const fkeys = [{ n: 4, label: 'NEW LOC', action: openNew }];
+	const fkeys = $derived([{ n: 4, label: t('locs.fkey_new'), action: openNew }]);
 </script>
 
 <Shell {fkeys}>
 	<div style="padding:0.5em 1ch; overflow-y:auto; height:100%">
-		<Panel title="LOCATIONS" meta={String(all.length)}>
+		<Panel title={t('locs.panel')} meta={String(all.length)}>
 			<table class="dtable">
 				<thead
 					><tr
-						><th style="width:30px">#</th><th>NAME</th><th style="width:80px">CODE</th
-						><th style="width:110px">PARENT</th><th>NOTES</th><th style="width:90px"
-							>UPDATED</th
-						><th style="width:90px">ACTIONS</th></tr
+						><th style="width:30px">{t('locs.col_num')}</th><th>{t('locs.col_name')}</th><th style="width:80px">{t('locs.col_code')}</th
+						><th style="width:110px">{t('locs.col_parent')}</th><th>{t('locs.col_notes')}</th><th style="width:90px"
+							>{t('locs.col_updated')}</th
+						><th style="width:90px">{t('locs.col_actions')}</th></tr
 					></thead
 				>
 				<tbody>
@@ -144,12 +145,12 @@
 								<button
 									class="btn"
 									style="font-size:0.75em;padding:0 1ch"
-									onclick={() => openEdit(l)}>EDIT</button
+									onclick={() => openEdit(l)}>{t('action.edit')}</button
 								>
 								<button
 									class="btn btn--danger"
 									style="font-size:0.75em;padding:0 1ch"
-									onclick={() => (delLoc = l)}>DEL</button
+									onclick={() => (delLoc = l)}>{t('action.del')}</button
 								>
 							</td>
 						</tr>
@@ -157,7 +158,7 @@
 					{#if all.length === 0}
 						<tr
 							><td colspan="6" class="dim" style="text-align:center;padding:2em"
-								>NO LOCATIONS — [F4] TO ADD ONE</td
+								>{t('locs.empty')}</td
 							></tr
 						>
 					{/if}
@@ -165,16 +166,16 @@
 			</table>
 		</Panel>
 		<div style="margin-top:0.5em">
-			<button class="btn" onclick={openNew}>[F4] NEW LOCATION</button>
+			<button class="btn" onclick={openNew}>[F4] {t('locs.dlg_new')}</button>
 		</div>
 	</div>
 </Shell>
 
 {#if showForm}
-	<Dialog title={editLoc ? 'EDIT LOCATION' : 'NEW LOCATION'} onclose={() => (showForm = false)}>
+	<Dialog title={editLoc ? t('locs.dlg_edit') : t('locs.dlg_new')} onclose={() => (showForm = false)}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<div class="field-row">
-			<label for="lf-name">NAME <span class="req">*</span></label><input
+			<label for="lf-name">{t('locs.field_name')} <span class="req">*</span></label><input
 				id="lf-name"
 				type="text"
 				bind:value={fname}
@@ -182,20 +183,20 @@
 			/>
 		</div>
 		<div class="field-row">
-			<label for="lf-code">CODE</label><input
+			<label for="lf-code">{t('locs.field_code')}</label><input
 				id="lf-code"
 				type="text"
 				bind:value={fcode}
-				placeholder="e.g. SHELF-A-2"
+				placeholder={t('locs.field_code_ph')}
 			/>
 		</div>
 		<div class="field-row">
 			<!-- svelte-ignore a11y_label_has_associated_control -->
-			<label>PARENT</label>
+			<label>{t('locs.field_parent')}</label>
 			<DosSelect
 				bind:value={fparent}
 				options={[
-					{ value: '', label: '— top level —' },
+					{ value: '', label: t('locs.field_parent_top') },
 					...all
 						.filter((l) => l.id !== editLoc?.id)
 						.map((l) => ({
@@ -206,22 +207,22 @@
 			/>
 		</div>
 		<div class="field-row">
-			<label for="lf-notes">NOTES</label><input
+			<label for="lf-notes">{t('locs.field_notes')}</label><input
 				id="lf-notes"
 				type="text"
 				bind:value={fnotes}
 			/>
 		</div>
 		<div class="field-row">
-			<label for="lf-order">SORT ORDER</label><input
+			<label for="lf-order">{t('locs.field_sort')}</label><input
 				id="lf-order"
 				type="number"
 				bind:value={forder}
 			/>
 		</div>
 		{#snippet footer()}<div class="btn-row">
-				<button class="btn btn--primary" onclick={save}>SAVE</button>
-				<button class="btn" onclick={() => (showForm = false)}>CANCEL</button>
+				<button class="btn btn--primary" onclick={save}>{t('action.save')}</button>
+				<button class="btn" onclick={() => (showForm = false)}>{t('action.cancel')}</button>
 			</div>{/snippet}
 	</Dialog>
 {/if}

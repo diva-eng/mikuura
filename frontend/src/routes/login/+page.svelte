@@ -3,11 +3,16 @@
 	import { auth } from '$lib/api';
 	import { appState } from '$lib/stores.svelte';
 	import '../../app.css';
+	import { t, initLocale } from '$lib/i18n';
+	import LangSelect from '$lib/components/LangSelect.svelte';
+	import { onMount } from 'svelte';
 
 	let username = $state('');
 	let password = $state('');
 	let error = $state('');
 	let loading = $state(false);
+
+	onMount(initLocale);
 
 	async function submit(e?: SubmitEvent) {
 		e?.preventDefault();
@@ -28,8 +33,9 @@
 <div id="app">
 	<div class="titlebar">
 		<span class="titlebar__left"></span>
-		<span class="titlebar__title">MIKUURA // COLLECTION MANAGEMENT SYSTEM</span>
+		<span class="titlebar__title">{t('shell.title')}</span>
 		<span class="titlebar__right">
+			<LangSelect />
 			<button class="winbtn" tabindex="-1">_</button>
 			<button class="winbtn" tabindex="-1">□</button>
 			<button class="winbtn" tabindex="-1">✕</button>
@@ -40,13 +46,13 @@
 		{#if error}
 			<span class="infobar__msg--error">{error}</span>
 		{:else}
-			<span style="opacity:0.6">AWAITING AUTHENTICATION ■</span>
+			<span style="opacity:0.6">{t('login.awaiting')}</span>
 		{/if}
 	</div>
 
 	<div class="main" style="display:flex; align-items:center; justify-content:center;">
 		<div class="dialog" style="min-width:48ch; max-width:60ch">
-			<div class="dialog__header">─── LOGIN ───</div>
+			<div class="dialog__header">{t('login.header')}</div>
 			<form class="dialog__body" onsubmit={submit}>
 				<pre
 					class="dim"
@@ -57,11 +63,11 @@
 |_|  |_|___|_|\_\___/ \___/|_| \_/_/   \_\</pre>
 
 				<div class="field-row">
-					<label for="u">USERNAME</label>
+					<label for="u">{t('login.username')}</label>
 					<input id="u" type="text" bind:value={username} autocomplete="username" />
 				</div>
 				<div class="field-row">
-					<label for="p">PASSWORD</label>
+					<label for="p">{t('login.password')}</label>
 					<input
 						id="p"
 						type="password"
@@ -69,9 +75,9 @@
 						autocomplete="current-password"
 					/>
 				</div>
-				<div class="btn-row" style="justify-content:flex-start; margin-top:0.5em">
+				<div class="btn-row" style="justify-content:flex-end; margin-top:0.5em">
 					<button type="submit" class="btn btn--primary" disabled={loading}>
-						{loading ? 'AUTHENTICATING...' : '[ENTER] LOGIN'}
+						{loading ? t('login.working') : t('login.submit')}
 					</button>
 				</div>
 			</form>

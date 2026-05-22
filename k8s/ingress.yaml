@@ -1,0 +1,37 @@
+# Requires an Ingress controller (nginx, traefik, etc.) and cert-manager for TLS.
+# Replace mikuura.example.com with your actual domain.
+#
+# For traefik (k3s default): the annotations below work out of the box.
+# For nginx:  change the class annotation to "nginx".
+# For cert-manager: install it and update the cluster-issuer name.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mikuura
+  namespace: mikuura
+  annotations:
+    # TLS via cert-manager — replace with your ClusterIssuer name
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # Traefik: uncomment below if using traefik
+    # traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    # traefik.ingress.kubernetes.io/router.tls: "true"
+    # nginx: uncomment below if using nginx-ingress
+    # kubernetes.io/ingress.class: "nginx"
+    # nginx.ingress.kubernetes.io/proxy-body-size: "25m"   # allow image uploads
+spec:
+  ingressClassName: traefik   # change to "nginx" etc. as needed
+  tls:
+    - hosts:
+        - mikuura.example.com   # ← change this
+      secretName: mikuura-tls
+  rules:
+    - host: mikuura.example.com   # ← change this
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mikuura
+                port:
+                  name: http

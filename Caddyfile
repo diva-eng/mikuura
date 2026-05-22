@@ -1,8 +1,8 @@
-# Replace yourdomain.local with your actual LAN hostname or IP.
-# For local HTTPS with a self-signed cert, use: tls internal
-# For a real domain with Let's Encrypt: just use the domain name.
+# Domain is set via the DOMAIN environment variable (default: yourdomain.local).
+# For LAN / self-signed TLS:  set DOMAIN=yourdomain.local  and keep `tls internal`
+# For a real domain with Let's Encrypt: set DOMAIN=mikuura.example.com and remove `tls internal`
 
-yourdomain.local {
+{$DOMAIN:yourdomain.local} {
     tls internal
 
     reverse_proxy api:3000
@@ -17,7 +17,7 @@ yourdomain.local {
     }
 }
 
-# Also serve plain HTTP for LAN access without DNS (redirect to HTTPS)
+# Redirect plain HTTP → HTTPS
 :80 {
     redir https://{host}{uri} permanent
 }

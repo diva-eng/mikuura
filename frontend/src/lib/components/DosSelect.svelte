@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 
 	interface Opt {
 		value: string;
@@ -10,7 +11,7 @@
 		options = [] as Opt[],
 		onchange = undefined as (() => void) | undefined,
 		style = '',
-		placeholder = '── SELECT ──',
+		placeholder = '',
 	}: {
 		value?: string;
 		options: Opt[];
@@ -19,12 +20,14 @@
 		placeholder?: string;
 	} = $props();
 
+	const effectivePlaceholder = $derived(placeholder || t('select.placeholder'));
+
 	let open = $state(false);
 	let hiIdx = $state(0);
 	let menuPos = $state({ top: 0, left: 0, width: 0, above: false });
 	let triggerEl: HTMLButtonElement;
 
-	const selectedLabel = $derived(options.find((o) => o.value === value)?.label ?? placeholder);
+	const selectedLabel = $derived(options.find((o) => o.value === value)?.label ?? effectivePlaceholder);
 
 	function openMenu() {
 		const rect = triggerEl.getBoundingClientRect();
